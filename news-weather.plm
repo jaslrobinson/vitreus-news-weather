@@ -180,8 +180,16 @@ scene NewsWeather {
     spin ax_clk by if(shown > 0.5, 1, 0)
     let fr = if(shown > 0.5 and look != 5, floor(ax_clk * 8), 0)     // the pencil's redrawing (STYLE.md): still while shut, and on Proxy, whose HUD is crisp
     let gz = u                                        // pencil-glyphs.plm's icons are drawn on a 24-unit square: one unit is `gz` pixels
-    let ns.w = max(slot_w, 1)
-    let ns.h = max(slot_h, 1)
+    //  The rectangle the shell gives (`slot_*`) is already inside the glass by the shell's one margin (30 px since Vitreus f007130,
+    //  14 before it): an add-on draws to its edges and keeps no padding of its own, as the bundled ones do. This layout was written
+    //  with a frame of its own, so instead of moving every line, the frame is widened on each side and at the bottom and its origin
+    //  moved out by the same: everything left-anchored moves out, everything written from the right edge (`ns.w - …`) follows it, and
+    //  anything centred stays where it was. The top is left alone — the shell's title bar is just above it.
+    //  `nsp` is the SMALLEST padding the layout has (the news list and the day rows sit at 14; the cards and headings at 22), so the
+    //  tightest piece ends flush with the rectangle's edge and nothing is drawn outside it. One line to tune.
+    let nsp = 14 * u                                  // the padding this layout keeps of its own, given back to the content
+    let ns.w = max(slot_w, 1) + 2 * nsp
+    let ns.h = max(slot_h, 1) + nsp
     let nsk1 = ink
     let nsk2 = mix(ink, tint, 0.35)                   // quieter writing, and quieter still
     let nsk3 = mix(ink, tint, 0.55)
@@ -190,7 +198,7 @@ scene NewsWeather {
     group {
         show: shown > 0.5
         group {
-            move: slx - ns.w / 2, sly - ns.h / 2
+            move: slx - ns.w / 2, sly - (ns.h - nsp) / 2        // (`nsp` of it hangs below the rectangle, none of it above: see `nsp`)
             group {
                 opacity: en1
                 move: 0, (1 - en1) * 12 * u

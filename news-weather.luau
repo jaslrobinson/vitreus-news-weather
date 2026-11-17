@@ -249,9 +249,13 @@ end
 on("fact:slot_open", function() find_monitor() end)      -- (the shell says it again every two seconds while the panel is out, and `slot_mon` before it)
 on("text:slot_mon", function() find_monitor() end)
 
+-- (`PAD`: the scene draws `nsp` = 14 units outside the rectangle on each side (see the note by `nsp` in the scene), so a field drawn
+-- at 22 in its own frame sits 8 inside the rectangle. The shell is told where the field is in ITS rectangle: the same 14 comes off
+-- both ends here, and it has to stay the same number as `nsp`.)
+local PAD = 14
 local function place_field()
-    local l, t, r = 22, 110, 50                    -- (the right end leaves room for the "…" shown while a feed is looked up)
-    if field == "place" then l, t, r = 30, 97, 30 end
+    local l, t, r = 22 - PAD, 110, 50 - PAD        -- (the right end leaves room for the "…" shown while a feed is looked up)
+    if field == "place" then l, t, r = 30 - PAD, 97, 30 - PAD end
     say_shell({ "fact axf_l " .. l * U, "fact axf_t " .. t * U, "fact axf_r " .. r * U, "fact axf_h " .. 34 * U, "text axf_q " .. (text.field_q or ""), "fact axf_on true", "emit axf_set" })       -- (`axf_set`: already on, from the other field, it would keep that one's writing)
 end
 local function set_field_text(v)       -- the add-on's own change of what is written (emptied after adding, the clipboard's)
